@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Plane, BellRing, Radar, CalendarX } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
+import { AccountNavigation } from "@/components/AccountNavigation";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -47,19 +48,14 @@ function Index() {
   return (
     <div className="relative min-h-screen overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-gradient-hero" />
-      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+      <header className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
         <div className="flex items-center gap-2 font-semibold">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-primary text-primary-foreground">
             <Plane className="h-4 w-4" />
           </span>
           Flight Price Notifier
         </div>
-        <button
-          type="button"
-          className="rounded-lg bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-glow transition-transform hover:-translate-y-0.5"
-        >
-          Sign in / 登入
-        </button>
+        <AccountNavigation />
       </header>
 
       <main className="relative z-10">
