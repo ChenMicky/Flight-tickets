@@ -1,26 +1,28 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
+import { Suspense } from 'react';
+import { Link } from 'react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import type { User } from '@supabase/supabase-js';
 import { Plane, UserRound, Bell } from 'lucide-react';
 import { AccountNavigation } from '@/components/AccountNavigation';
-import { getOwnProfile } from '@/lib/profile.functions';
+import { useAccount } from '@/components/AccountProvider';
+import { profileOptions } from '@/lib/profile';
+import { usePageMeta } from '@/lib/page-meta';
 
-const profileOptions = queryOptions({ queryKey: ['own-profile'], queryFn: () => getOwnProfile() });
-
-export const Route = createFileRoute('/_authenticated/dashboard')({
-  loader: ({ context }) => context.queryClient.ensureQueryData(profileOptions),
-  head: () => ({ meta: [
-    { title: '我的儀表板 — Flight Price Notifier' },
+export default function Dashboard() {
+  usePageMeta('我的儀表板 — Flight Price Notifier', [
     { name: 'description', content: '你的 Flight Price Notifier 帳戶與機票通知儀表板。' },
     { property: 'og:title', content: '我的儀表板 — Flight Price Notifier' },
     { property: 'og:description', content: '你的個人機票降價通知帳戶。' },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
     { name: 'robots', content: 'noindex' },
-  ] }), component: Dashboard,
-});
+  ]);
+  // RequireAccount only renders this page for a signed-in user.
+  const { user } = useAccount();
+  return <Suspense fallback={null}><DashboardContent user={user!} /></Suspense>;
+}
 
-function Dashboard() {
-  const { user } = Route.useRouteContext();
-  const { data: profile } = useSuspenseQuery(profileOptions);
+function DashboardContent({ user }: { user: User }) {
+  const { data: profile } = useSuspenseQuery(profileOptions(user.id));
   return <div className="min-h-screen">
     <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-b px-6 py-5">
       <Link to="/" className="flex items-center gap-2 font-semibold"><Plane className="h-5 w-5 text-primary" />Flight Price Notifier</Link>

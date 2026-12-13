@@ -1,17 +1,64 @@
-import { QueryClient } from "@tanstack/react-query";
-import { createRouter, rootRouteId } from "@tanstack/react-router";
-import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { createMemoryRouter, matchRoutes, RouterProvider } from "react-router";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { routeTree } from "@/routeTree.gen";
+const auth = vi.hoisted(() => ({
+  user: null as { id: string; email: string } | null,
+}));
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    auth: {
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+      getUser: () => Promise.resolve({ data: { user: auth.user }, error: null }),
+    },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          single: () => Promise.resolve({ data: { display_name: "Ada" }, error: null }),
+        }),
+      }),
+    }),
+  },
+}));
 
-// Match routes without running loaders or rendering: loaders may need a server or
-// network the test run lacks, and jsdom never loads the stylesheets React waits on.
+import { routes } from "@/router";
+
+const renderAt = (path: string) =>
+  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />);
+
 describe("App routing", () => {
-  it("matches a page for / instead of falling back to not found", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+  beforeEach(() => {
+    auth.user = null;
+  });
 
-    const matches = router.matchRoutes("/");
+  it.each(["/", "/app", "/sign-in", "/sign-up"])("matches a page for %s", (path) => {
+    const matches = matchRoutes(routes, path);
+    expect(matches?.at(-1)?.route.path).toBe(path);
+  });
 
-    expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  it("shows the sign-in form at /sign-in", async () => {
+    renderAt("/sign-in");
+    expect(await screen.findByRole("heading", { name: "登入你的帳戶" })).toBeInTheDocument();
+  });
+
+  it("shows the sign-up form at /sign-up", async () => {
+    renderAt("/sign-up");
+    expect(await screen.findByRole("heading", { name: "建立新帳戶" })).toBeInTheDocument();
+  });
+
+  it("sends signed-out visitors from /app to sign in", async () => {
+    renderAt("/app");
+    expect(await screen.findByRole("heading", { name: "登入你的帳戶" })).toBeInTheDocument();
+  });
+
+  it("shows the dashboard at /app for a signed-in user", async () => {
+    auth.user = { id: "u1", email: "ada@example.com" };
+    renderAt("/app");
+    expect(await screen.findByRole("heading", { name: "你好，Ada" })).toBeInTheDocument();
+  });
+
+  it("renders the not-found page for unknown paths", async () => {
+    renderAt("/nope");
+    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
   });
 });

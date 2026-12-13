@@ -22,3 +22,14 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Deploying (static SPA on Vercel)
+
+The app is a plain Vite + React single-page app. `npm run build` (or `bun run build`) writes static files to `dist/`.
+`vercel.json` sets the Vite framework preset, `dist` as the output directory, and rewrites all paths to `/index.html`
+so deep links like `/app` load the SPA and are routed client-side.
+
+Set these in the Vercel project's environment variables (they are inlined at build time):
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
