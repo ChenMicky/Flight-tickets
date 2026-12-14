@@ -31,10 +31,13 @@ describe("App routing", () => {
     auth.user = null;
   });
 
-  it.each(["/", "/app", "/sign-in", "/sign-up"])("matches a page for %s", (path) => {
-    const matches = matchRoutes(routes, path);
-    expect(matches?.at(-1)?.route.path).toBe(path);
-  });
+  it.each(["/", "/app", "/sign-in", "/sign-up", "/forgot-password", "/reset-password"])(
+    "matches a page for %s",
+    (path) => {
+      const matches = matchRoutes(routes, path);
+      expect(matches?.at(-1)?.route.path).toBe(path);
+    },
+  );
 
   it("shows the sign-in form at /sign-in", async () => {
     renderAt("/sign-in");
