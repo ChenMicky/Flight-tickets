@@ -33,3 +33,11 @@ Set these in the Vercel project's environment variables (they are inlined at bui
 
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+## Backend (Supabase)
+
+The app uses its own Supabase project (`mipxdhpisytcbfrzzkfd`), not Lovable Cloud.
+`src/integrations/supabase/client.ts` creates the single Supabase client from
+`import.meta.env.VITE_SUPABASE_URL` and `import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY`
+(the `sb_publishable_*` key, which replaces the old anon key). Local values live in `.env`.
+Database schema, RLS and the `profiles` trigger are in `supabase/migrations/`.
