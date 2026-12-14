@@ -5,6 +5,8 @@ import { RequireAccount } from "@/components/RequireAccount";
 import Index from "@/pages/Index";
 import AuthPage from "@/pages/AuthPage";
 import Dashboard from "@/pages/Dashboard";
+import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
+import ResetPasswordPage from "@/pages/ResetPasswordPage";
 
 export const routes: RouteObject[] = [
   {
@@ -14,6 +16,8 @@ export const routes: RouteObject[] = [
       { path: "/", element: <Index /> },
       { path: "/sign-in", element: <AuthPage mode="login" /> },
       { path: "/sign-up", element: <AuthPage mode="signup" /> },
+      { path: "/forgot-password", element: <ForgotPasswordPage /> },
+      { path: "/reset-password", element: <ResetPasswordPage /> },
       {
         element: <RequireAccount />,
         children: [{ path: "/app", element: <Dashboard /> }],
