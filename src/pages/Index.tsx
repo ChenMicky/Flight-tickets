@@ -1,27 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { Plane, BellRing, Radar, CalendarX } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { AccountNavigation } from "@/components/AccountNavigation";
-
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Flight Price Notifier — 機票降價通知" },
-      {
-        name: "description",
-        content: "設定航線與目標價，機票降價就通知你。We email you when the fare from Taipei drops.",
-      },
-      { property: "og:title", content: "Flight Price Notifier — 機票降價通知" },
-      {
-        property: "og:description",
-        content: "Set a route and a target price — we email you when the fare drops.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Index,
-});
+import { usePageMeta } from "@/lib/page-meta";
 
 const features = [
   {
@@ -44,7 +24,20 @@ const features = [
   },
 ];
 
-function Index() {
+export default function Index() {
+  usePageMeta("Flight Price Notifier — 機票降價通知", [
+    {
+      name: "description",
+      content: "設定航線與目標價，機票降價就通知你。We email you when the fare from Taipei drops.",
+    },
+    { property: "og:title", content: "Flight Price Notifier — 機票降價通知" },
+    {
+      property: "og:description",
+      content: "Set a route and a target price — we email you when the fare drops.",
+    },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ]);
   return (
     <div className="relative min-h-screen overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-gradient-hero" />

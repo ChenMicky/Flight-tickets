@@ -1,16 +1,29 @@
-import { QueryClient } from "@tanstack/react-query";
-import { createRouter } from "@tanstack/react-router";
-import { routeTree } from "./routeTree.gen";
+import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 
-export const getRouter = () => {
-  const queryClient = new QueryClient();
+import { RootLayout, RootErrorBoundary, NotFound } from "@/pages/RootLayout";
+import { RequireAccount } from "@/components/RequireAccount";
+import Index from "@/pages/Index";
+import AuthPage from "@/pages/AuthPage";
+import Dashboard from "@/pages/Dashboard";
 
-  const router = createRouter({
-    routeTree,
-    context: { queryClient },
-    scrollRestoration: true,
-    defaultPreloadStaleTime: 0,
-  });
+export const routes: RouteObject[] = [
+  {
+    element: <RootLayout />,
+    errorElement: <RootErrorBoundary />,
+    children: [
+      { path: "/", element: <Index /> },
+      { path: "/sign-in", element: <AuthPage mode="login" /> },
+      { path: "/sign-up", element: <AuthPage mode="signup" /> },
+      {
+        element: <RequireAccount />,
+        children: [{ path: "/app", element: <Dashboard /> }],
+      },
+      // Old URLs from the TanStack Start version keep working.
+      { path: "/auth", element: <Navigate to="/sign-in" replace /> },
+      { path: "/dashboard", element: <Navigate to="/app" replace /> },
+      { path: "*", element: <NotFound /> },
+    ],
+  },
+];
 
-  return router;
-};
+export const router = createBrowserRouter(routes);

@@ -1,33 +1,31 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from 'react-router';
 import { Plane, ArrowLeft, LoaderCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/components/AccountProvider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { needsEmailConfirmation } from '@/lib/auth';
+import { usePageMeta } from '@/lib/page-meta';
 
-export const Route = createFileRoute('/auth')({
-  head: () => ({ meta: [
-    { title: '登入與註冊 — Flight Price Notifier' },
+// /sign-in renders mode "login" and /sign-up renders mode "signup"; the tabs switch routes.
+export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
+  usePageMeta('登入與註冊 — Flight Price Notifier', [
     { name: 'description', content: '註冊或登入 Flight Price Notifier，查看你的機票通知帳戶。' },
     { property: 'og:title', content: '登入與註冊 — Flight Price Notifier' },
     { property: 'og:description', content: '登入你的機票降價通知帳戶。' },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
-  ] }), component: AuthPage,
-});
-
-function AuthPage() {
+  ]);
   const { user } = useAccount();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const setMode = (next: 'login' | 'signup') => { void navigate(next === 'login' ? '/sign-in' : '/sign-up', { replace: true }); };
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  useEffect(() => { if (user) void navigate({ to: '/dashboard', replace: true }); }, [user, navigate]);
+  useEffect(() => { if (user) void navigate('/app', { replace: true }); }, [user, navigate]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
     try {
@@ -38,11 +36,11 @@ function AuthPage() {
         if (error) throw error;
         if (needsEmailConfirmation(data.session)) {
           setMessage('請查看你的信箱並點擊確認連結，完成後即可登入。'); setPassword('');
-        } else await navigate({ to: '/dashboard', replace: true });
+        } else await navigate('/app', { replace: true });
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
-        await navigate({ to: '/dashboard', replace: true });
+        await navigate('/app', { replace: true });
       }
     } catch (err) {
       const code = (err as { code?: string }).code;
