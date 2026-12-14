@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Plane, ArrowLeft, LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
+import { TravelAuthLayout } from '@/components/TravelAuthLayout';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/components/AccountProvider';
 import { Button } from '@/components/ui/button';
@@ -37,12 +38,8 @@ export default function ResetPasswordPage() {
     } finally { setBusy(false); }
   }
   const invalidLink = !loading && !user;
-  return <main className="mx-auto min-h-screen max-w-6xl px-6 py-6">
-    <Button asChild variant="ghost"><Link to="/sign-in"><ArrowLeft />返回登入</Link></Button>
-    <section className="mx-auto max-w-md py-16">
-      <Plane className="mb-5 h-9 w-9 text-primary" />
-      <p className="mb-2 font-medium text-muted-foreground">Flight Price Notifier</p>
-      <h1 className="text-3xl font-bold">設定新密碼</h1>
+  return <TravelAuthLayout backTo="/sign-in" backLabel="返回登入">
+      <h1 className="text-3xl font-bold tracking-tight">設定新密碼</h1>
       {loading
         ? <p className="mt-8 flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="h-4 w-4 animate-spin" />驗證連結中…</p>
         : invalidLink
@@ -50,15 +47,14 @@ export default function ResetPasswordPage() {
             <p role="alert" className="text-sm text-destructive">
               {linkError === 'otp_expired' ? '這個重設連結已經過期。' : '這個重設連結無效或已經使用過。'}請重新申請一封重設密碼信。
             </p>
-            <Button asChild className="w-full"><Link to="/forgot-password">重新寄送重設信</Link></Button>
+            <Button asChild className="h-12 w-full rounded-full text-base shadow-glow"><Link to="/forgot-password">重新寄送重設信</Link></Button>
           </div>
         : <form onSubmit={submit} className="mt-8 space-y-5">
             {user?.email && <p className="text-sm text-muted-foreground">帳戶：{user.email}</p>}
-            <div className="space-y-2"><label htmlFor="new-password" className="text-sm">新密碼</label><Input id="new-password" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={e => setPassword(e.target.value)} /><p className="text-xs text-muted-foreground">至少 8 個字元</p></div>
-            <div className="space-y-2"><label htmlFor="confirm-password" className="text-sm">確認新密碼</label><Input id="confirm-password" type="password" autoComplete="new-password" required minLength={8} value={confirm} onChange={e => setConfirm(e.target.value)} /></div>
+            <div className="space-y-2"><label htmlFor="new-password" className="text-sm">新密碼</label><Input id="new-password" className="h-11 rounded-xl bg-white" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={e => setPassword(e.target.value)} /><p className="text-xs text-muted-foreground">至少 8 個字元</p></div>
+            <div className="space-y-2"><label htmlFor="confirm-password" className="text-sm">確認新密碼</label><Input id="confirm-password" className="h-11 rounded-xl bg-white" type="password" autoComplete="new-password" required minLength={8} value={confirm} onChange={e => setConfirm(e.target.value)} /></div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full" disabled={busy}>{busy && <LoaderCircle className="animate-spin" />}{busy ? '更新中…' : '更新密碼'}</Button>
+            <Button type="submit" className="h-12 w-full rounded-full text-base shadow-glow" disabled={busy}>{busy && <LoaderCircle className="animate-spin" />}{busy ? '更新中…' : '更新密碼'}</Button>
           </form>}
-    </section>
-  </main>;
+  </TravelAuthLayout>;
 }

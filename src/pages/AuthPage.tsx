@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Plane, ArrowLeft, LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
+import { TravelAuthLayout } from '@/components/TravelAuthLayout';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/components/AccountProvider';
 import { Button } from '@/components/ui/button';
@@ -51,24 +52,19 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
         ? '嘗試次數過多，請稍後再試。' : err instanceof Error ? err.message : '無法完成操作，請稍後再試。');
     } finally { setBusy(false); }
   }
-  return <main className="mx-auto min-h-screen max-w-6xl px-6 py-6">
-    <Button asChild variant="ghost"><Link to="/"><ArrowLeft />返回首頁</Link></Button>
-    <section className="mx-auto max-w-md py-16">
-      <Plane className="mb-5 h-9 w-9 text-primary" />
-      <p className="mb-2 font-medium text-muted-foreground">Flight Price Notifier</p>
-      <h1 className="text-3xl font-bold">{mode === 'login' ? '登入你的帳戶' : '建立新帳戶'}</h1>
-      <div className="my-8 grid grid-cols-2 gap-2 border-b pb-3">
-        <Button variant={mode === 'login' ? 'default' : 'ghost'} disabled={busy} onClick={() => { setMode('login'); setError(''); setMessage(''); }}>登入</Button>
-        <Button variant={mode === 'signup' ? 'default' : 'ghost'} disabled={busy} onClick={() => { setMode('signup'); setError(''); setMessage(''); }}>註冊</Button>
+  return <TravelAuthLayout backTo="/" backLabel="返回首頁">
+      <h1 className="text-3xl font-bold tracking-tight">{mode === 'login' ? '登入你的帳戶' : '建立新帳戶'}</h1>
+      <div className="my-7 grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
+        <Button className="rounded-full" variant={mode === 'login' ? 'default' : 'ghost'} disabled={busy} onClick={() => { setMode('login'); setError(''); setMessage(''); }}>登入</Button>
+        <Button className="rounded-full" variant={mode === 'signup' ? 'default' : 'ghost'} disabled={busy} onClick={() => { setMode('signup'); setError(''); setMessage(''); }}>註冊</Button>
       </div>
       <form onSubmit={submit} className="space-y-5">
-        {mode === 'signup' && <div className="space-y-2"><label htmlFor="display-name" className="text-sm">顯示名稱</label><Input id="display-name" autoComplete="nickname" required maxLength={80} value={name} onChange={e => setName(e.target.value)} /></div>}
-        <div className="space-y-2"><label htmlFor="email" className="text-sm">Email</label><Input id="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></div>
-        <div className="space-y-2"><div className="flex items-center justify-between"><label htmlFor="password" className="text-sm">密碼</label>{mode === 'login' && <Link to="/forgot-password" className="text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline">忘記密碼？</Link>}</div><Input id="password" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required minLength={mode === 'signup' ? 8 : 1} value={password} onChange={e => setPassword(e.target.value)} />{mode === 'signup' && <p className="text-xs text-muted-foreground">至少 8 個字元</p>}</div>
+        {mode === 'signup' && <div className="space-y-2"><label htmlFor="display-name" className="text-sm">顯示名稱</label><Input id="display-name" className="h-11 rounded-xl bg-white" autoComplete="nickname" required maxLength={80} value={name} onChange={e => setName(e.target.value)} /></div>}
+        <div className="space-y-2"><label htmlFor="email" className="text-sm">Email</label><Input id="email" className="h-11 rounded-xl bg-white" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></div>
+        <div className="space-y-2"><div className="flex items-center justify-between"><label htmlFor="password" className="text-sm">密碼</label>{mode === 'login' && <Link to="/forgot-password" className="text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline">忘記密碼？</Link>}</div><Input id="password" className="h-11 rounded-xl bg-white" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required minLength={mode === 'signup' ? 8 : 1} value={password} onChange={e => setPassword(e.target.value)} />{mode === 'signup' && <p className="text-xs text-muted-foreground">至少 8 個字元</p>}</div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        {message && <p role="status" className="border-l-2 border-primary pl-3 text-sm leading-relaxed">{message}</p>}
-        <Button type="submit" className="w-full" disabled={busy}>{busy && <LoaderCircle className="animate-spin" />}{busy ? '處理中…' : mode === 'login' ? '登入帳戶' : '建立帳戶'}</Button>
+        {message && <p role="status" className="rounded-xl border-l-4 border-primary bg-accent px-4 py-3 text-sm leading-relaxed">{message}</p>}
+        <Button type="submit" className="h-12 w-full rounded-full text-base shadow-glow" disabled={busy}>{busy && <LoaderCircle className="animate-spin" />}{busy ? '處理中…' : mode === 'login' ? '登入帳戶' : '建立帳戶'}</Button>
       </form>
-    </section>
-  </main>;
+  </TravelAuthLayout>;
 }
