@@ -5,7 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/components/AccountProvider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { needsEmailConfirmation } from '@/lib/auth';
+import { isRepeatedSignup, needsEmailConfirmation } from '@/lib/auth';
 import { usePageMeta } from '@/lib/page-meta';
 
 // /sign-in renders mode "login" and /sign-up renders mode "signup"; the tabs switch routes.
@@ -34,7 +34,9 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
           options: { data: { display_name: name.trim() }, emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        if (needsEmailConfirmation(data.session)) {
+        if (isRepeatedSignup(data.user)) {
+          setError('這個 Email 已經註冊過了，請改用登入。'); setPassword('');
+        } else if (needsEmailConfirmation(data.session)) {
           setMessage('請查看你的信箱並點擊確認連結，完成後即可登入。'); setPassword('');
         } else await navigate('/app', { replace: true });
       } else {
