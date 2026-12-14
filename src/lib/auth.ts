@@ -11,3 +11,8 @@ export async function getVerifiedUser(): Promise<User | null> {
 export function needsEmailConfirmation(session: unknown) {
   return session == null;
 }
+
+/** Supabase hides existing emails on sign-up: it returns a user with no identities and sends no email. */
+export function isRepeatedSignup(user: { identities?: unknown[] | null } | null | undefined) {
+  return !!user && Array.isArray(user.identities) && user.identities.length === 0;
+}
